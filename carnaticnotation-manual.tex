@@ -2,12 +2,16 @@
 % Build: xelatex carnaticnotation-manual.tex  (run twice)
 \documentclass[a4paper,11pt]{article}
 \usepackage[left=22mm,right=18mm,top=16mm,bottom=24mm]{geometry}
-\usepackage[tt=false]{libertine}
-\usepackage[varqu]{zi4}
+% \usepackage[tt=false]{libertine}
+% \usepackage[varqu]{zi4}
+% \usepackage[mono=true]{libertine}
+
+\usepackage[mono=true,ttscale=MatchLowercase]{libertine}
+
 \usepackage[libertine]{newtxmath}
 \usepackage{iftex}
-\iftutex\setmonofont{Inconsolatazi4-Regular}[Extension=.otf,
-  BoldFont=Inconsolatazi4-Bold, Scale=MatchLowercase]\fi
+% \iftutex\setmonofont{Inconsolatazi4-Regular}[Extension=.otf,
+  % BoldFont=Inconsolatazi4-Bold, Scale=MatchLowercase]\fi
 \usepackage[sf,bf]{titlesec}
 \usepackage{fancyvrb,booktabs,longtable,array,ragged2e,xcolor}
 \usepackage[colorlinks,linkcolor=black,urlcolor=black]{hyperref}
@@ -104,7 +108,7 @@
 \XeTeXinterchartoks 4095 \devaclass={\begingroup\devafont}
 \XeTeXinterchartoks \devaclass 0={\endgroup}
 \XeTeXinterchartoks \devaclass 4095={\endgroup}
-\fvset{listparameters={\setlength\topsep{0pt}\setlength\partopsep{0pt}},formatcom={\codefont\XeTeXinterchartokenstate=1},fontsize=\small,frame=leftline,framerule=1.5pt,rulecolor=\color{black!30},
+\fvset{listparameters={\setlength\topsep{0pt}\setlength\partopsep{0pt}},formatcom={\ttfamily\XeTeXinterchartokenstate=1},fontsize=\small,frame=leftline,framerule=1.5pt,rulecolor=\color{black!30},
   framesep=3mm,xleftmargin=1.5pt}
 % \newenvironment{demo}
 %  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.demo}}
@@ -123,18 +127,28 @@
  {\small\begin{longtable}{@{}>{\RaggedRight\ttfamily}p{#1}>{\RaggedRight}p{#2}>{\RaggedRight\arraybackslash}p{#3}@{}}\toprule}
  {\bottomrule\end{longtable}}
 
+\DeclareFontFamily{\encodingdefault}{\ttdefault}{\hyphenchar\font=`\-}
+\makeatletter
+\g@addto@macro\ttfamily{\spaceskip=0.5em plus 0.3em minus 0.1em\xspaceskip=0.6em plus 0.4em minus 0.1em}
+\makeatother
+
 \begin{document}
 {\sffamily\bfseries\LARGE carnaticnotation\par}
-{\sffamily\large Carnatic music notation for \LaTeX\ \ ·\ \ v0.1.0. {\small This documentation was entirely written by Claude Sonnet 5.5.}\par}
+{\sffamily\large Carnatic music notation for \LaTeX\ \ ·\ \ v0.1.0. {\small This documentation was entirely written by Claude Sonnet 5.6.}\par}
 \medskip
 \renewcommand\contentsname{Contents}
 \setcounter{tocdepth}{1}
 \tableofcontents
 
 \section{Introduction}
-The package typesets one thing: a block of notation. You type the svaras and the
-words; it counts time, draws the tala bars, aligns the sahitya and places the
-gamaka marks. Titles, raga and composer details remain ordinary \LaTeX.
+The package is intended for typesetting blocks of notation. The user need only
+supply the \textit{svara}s and the words of the \textit{sāhitya}. The package then
+computes the number of time steps by which each \textit{svara} advances, draws the
+\textit{tāla} bars accordingly, aligns the \textit{sāhitya} with the
+\textit{svara}s and places the \textit{gamaka} marks in the correct positions.
+These notation blocks may be interspersed with ordinary \LaTeX{} text, such as
+section headings and information about the composition, its \textit{rāga} and its
+composer.
 
 \begin{demo}
 \chapu
@@ -147,23 +161,26 @@ S - N. D. N. S - ||
 \end{carnatic}
 \end{demo}
 
-The examples are taken from a working notebook. Where a feature does not occur
-there, notebook phrases are reused only to show the syntax.
+The examples are drawn from existing compositions. Sometimes, phrases from them have been reused solely to illustrate the
+syntax.
 
 \section{Setting up}
-Put \texttt{carnaticnotation.sty} beside the document and load it. It works with
-pdf\LaTeX, Xe\LaTeX{} and Lua\LaTeX. Indic scripts need Xe\LaTeX{} or Lua\LaTeX.
+The file \texttt{carnaticnotation.sty} should be placed in the same directory as
+the document and then loaded. The package is compatible with pdf\LaTeX,
+Xe\LaTeX{} and Lua\LaTeX, although Indic scripts require either Xe\LaTeX{} or
+Lua\LaTeX.
 \begin{Verbatim}
 \usepackage{carnaticnotation}
 \end{Verbatim}
 
-Options are set with \cmd{cnsetup}, either for the whole document or inside a
-group, or given to one environment: \verb|\begin{carnatic}[tala=adi]|.
-The examples in this manual use the following preamble.
+Options are set by means of \cmd{cnsetup}, which applies either to the whole
+document or within a group. They may also be passed to a single environment, as in
+\verb|\begin{carnatic}[tala=adi]|. The examples in this manual use the following
+preamble.
 
 \begin{Verbatim}
-\cndefinetala{mchapu}{7}               % misra capu, one group of 7
-\cndefinetala{adi2}{I8,O4,O4}          % adi, 2 kalai
+\cndefinetala{mchapu}{7}               % miśra cāpu, one group of 7
+\cndefinetala{adi2}{I8,O4,O4}          % ādi tāla, 2 kalai
 \cnhold{-}{--}{1}                      % "-" holds for one slot
 \cnhold{=}{--\,\nbwave{2}{9pt}{9pt}}{1} % hold with a squiggle
 \cnsetup{sahitya font=\small, anchor font=\small\sffamily\bfseries,
@@ -174,13 +191,14 @@ The examples in this manual use the following preamble.
   beats per line=8, width=fixed, akshara width=5.1em, sahitya align=center}}
 \end{Verbatim}
 
-\textbf{Note.} Only \texttt{,} (one slot) and \texttt{;} (two slots) are built
-in. The holds \texttt{-} and \texttt{=} exist because the preamble declares them.
+\textbf{Note.} The only built-in holds are \texttt{,} (one slot) and \texttt{;}
+(two slots). The holds \texttt{-} and \texttt{=} are available in this manual
+because they are declared in the preamble.
 
-\section{Writing svaras}
+\section{Writing \textit{svara}s}
 \subsection{Names and octaves}
-The svaras are \texttt{S P} and \texttt{R1 R2 R3 G1 G2 G3 M1 M2 D1 D2 D3 N1 N2
-N3}. One-letter forms are also accepted:
+The \textit{svara}s are written as \texttt{S P} and \texttt{R1 R2 R3 G1 G2 G3 M1
+M2 D1 D2 D3 N1 N2 N3}. The following one-letter forms are also accepted.
 
 {\centering\small
 \begin{tabular}{@{}l*{10}{c}@{}}\toprule
@@ -189,15 +207,17 @@ Meaning & R1 & R2 & G2 & G3 & M1 & M2 & D1 & D2 & N2 & N3\\\bottomrule
 \end{tabular}
 \par}
 
-In a single-raga piece, type the capital letters \texttt{R G M D N} and state the
-variants once in the heading. With the default \key{svara scheme=case} the letter
-is printed according to the variant it stands for. An apostrophe raises the
-octave and a full stop lowers it: \texttt{S'}, \texttt{N.}. Spaces and line ends
-only separate. A \texttt{\%} starts a comment.
+In a piece set in a single \textit{rāga}, it is sufficient to type the capital
+letters \texttt{R G M D N} and to state the variants once in the heading. Under
+the default setting, \key{svara scheme=case}, each letter is printed according to
+the variant that it represents. An apostrophe raises the octave and a full stop
+lowers it, as in \texttt{S'} and \texttt{N.}. Spaces and line breaks serve only as
+separators, and the character \texttt{\%} begins a comment.
 
 \subsection{Speed: underlines}
-\cmd{ul}\texttt{\{...\}} halves the duration of everything inside;
-\cmd{uul} and \cmd{uuul} divide it by four and eight. Groups may be nested.
+The command \cmd{ul}\texttt{\{...\}} halves the duration of its entire contents,
+while \cmd{uul} and \cmd{uuul} divide the duration by four and by eight
+respectively. These groups may be nested.
 
 \begin{demo}
 \chapu
@@ -207,21 +227,23 @@ R' - S' - N D - || M - G M \ul{G R} S - ||
 \end{carnatic}
 \end{demo}
 
-\cmd{tup}\texttt{[m]\{n\}\{...\}} fits \emph{n} notes into the time of
-\emph{m} (default 1) and labels the group: \verb|\tup{3}{M G R}|.
+The command \cmd{tup}\texttt{[m]\{n\}\{...\}} fits \emph{n} notes into the time
+of \emph{m} notes, where \emph{m} is 1 by default, and labels the group, as in
+\verb|\tup{3}{M G R}|.
 
 \subsection{Holds, rests and symbols}
 \begin{reftable}{0.40\linewidth}{0.52\linewidth}{0pt}
-\textbackslash cnhold\{c\}\{glyph\}\{slots\} & A sustaining character. & \\
-\textbackslash cnrestsymbol\{c\}\{glyph\}\{slots\} & A rest that takes time. & \\
-\textbackslash cnsymbol\{c\}\{glyph\}[slots] & A mark; takes no time unless slots are given. & \\
-\textbackslash cnrest[n], \textbackslash cnblank[n] & A printed rest, or a silent gap, of \emph{n} slots. & \\
-\textbackslash cnmark\{...\} & Any material as a zero-length mark, e.g.\ a star at the eduppu. & \\
+\textbackslash cnhold\{c\}\{glyph\}\{slots\} & Declares a sustaining character. & \\
+\textbackslash cnrestsymbol\{c\}\{glyph\}\{slots\} & Declares a rest that occupies time. & \\
+\textbackslash cnsymbol\{c\}\{glyph\}[slots] & Declares a mark that occupies no time unless a number of slots is given. & \\
+\textbackslash cnrest[n], \textbackslash cnblank[n] & Produce, respectively, a printed rest and a silent gap of \emph{n} slots. & \\
+\textbackslash cnmark\{...\} & Places arbitrary material as a mark of zero duration, for example a star at the \textit{eḍuppu}. & \\
 \end{reftable}
 
-\subsection{Podi svaras}
-\verb|^{...}| before a svara places small svaras in front of it; written directly
-after a svara, it places them behind.
+\subsection{\textit{Poḍi svara}s}
+When \verb|^{...}| precedes a \textit{svara}, the enclosed small \textit{svara}s
+are placed before it. When it immediately follows a \textit{svara}, they are
+placed after it.
 \begin{demo}
 \chapu
 \begin{carnatic}
@@ -229,23 +251,35 @@ after a svara, it places them behind.
 \end{carnatic}
 \end{demo}
 
-\section{Tala and layout}
-\subsection{Bars are automatic}
-Bars are placed by counting. A \texttt{|} or \texttt{||} that you type is only a
-\emph{check}: it prints nothing extra and warns if it is not at a boundary.
-Set \key{strict} to make that an error.
+\section{\textit{Tāla} and layout}
+\subsection{Automatic placement of bars}
+Bars are placed by counting time. A manually typed \texttt{|} or \texttt{||}
+serves only as a \emph{check}. It prints nothing further, and a warning is issued
+if it does not fall on a boundary. The option \key{strict} turns this warning into
+an error.
 
-\subsection{Defining a tala}
-A tala is a list of angas. \texttt{I} or \texttt{L} is a laghu (length set by
-\key{jati}), \texttt{O} or \texttt{D} a drutam, \texttt{U} or \texttt{A} an
-anudrutam; \texttt{G}, \texttt{P}, \texttt{K} are 8, 12 and 16; a number gives
-aksharas directly; \texttt{I8} fixes a length. A suffix such as \texttt{:d}
-chooses the bar after that anga, and \texttt{@tisra} its gati.
-Built in: \texttt{adi, rupakam, dhruva, matya, rupaka, jhampa, triputa, ata, eka,
-khandachapu, mishrachapu, sankirnachapu}.
+\subsection{Defining a \textit{tāla}}
+A \textit{tāla} is specified as a list of \textit{aṅga}s, using the following
+notation.
+\begin{itemize}
+\item \texttt{I} or \texttt{L} denotes a \textit{laghu}, the length of which is
+  set by \key{jati}.
+\item \texttt{O} or \texttt{D} denotes a \textit{drutam}, and \texttt{U} or
+  \texttt{A} an \textit{anudrutam}.
+\item \texttt{G}, \texttt{P} and \texttt{K} denote lengths of 8, 12 and 16
+  respectively.
+\item A number specifies a length in \textit{akṣara}s directly, and a form such
+  as \texttt{I8} fixes the length of an \textit{aṅga}.
+\end{itemize}
+A suffix such as \texttt{:d} selects the bar that follows the \textit{aṅga}, and a
+suffix such as \texttt{@tisra} selects its \textit{gati}. The following
+\textit{tāla}s are built in: \texttt{adi, rupakam, dhruva, matya, rupaka, jhampa,
+triputa, ata, eka, khandachapu, mishrachapu, sankirnachapu}.
 
-\texttt{svaras per akshara} sets how many un-underlined svaras make one akshara.
-For adi in two kalai, a line of eight aksharas holds sixteen such svaras:
+The option \texttt{svaras per akshara} specifies the number of \textit{svara}s
+without underlines that constitute one \textit{akṣara}. In \textit{Ādi tāla} of
+two \textit{kalai}, for instance, a line of eight \textit{akṣara}s holds sixteen
+such \textit{svara}s.
 
 \begin{demo}
 \adik
@@ -257,20 +291,24 @@ G - - - - - M - | - - G - S - N. - ||
 \end{demo}
 
 \subsection{Line breaking and width}
-\key{avartanas per line} groups avartanas; \key{beats per line} breaks after a
-fixed number of aksharas instead. \verb|\\| or \cmd{cnbreak} forces a break.
-An avartana too wide for the line is broken after an anga.
+The option \key{avartanas per line} determines the number of \textit{āvartana}s
+on each line. Alternatively, \key{beats per line} breaks the line after a fixed
+number of \textit{akṣara}s. A break may be forced with \verb|\\| or
+\cmd{cnbreak}. An \textit{āvartana} too wide for the line is broken after an
+\textit{aṅga}.
 
 \begin{reftable}{0.18\linewidth}{0.74\linewidth}{0pt}
 width=natural & Each cell is as wide as its contents. This is the default. & \\
-width=pseudo & Natural, with underlined groups drawn slightly closer. & \\
-width=fixed & Equal time has equal width, \key{akshara width} per akshara. Best for notebooks. & \\
+width=pseudo & As in the natural mode, except that underlined groups are set slightly closer. & \\
+width=fixed & Equal durations occupy equal widths, with \key{akshara width} allotted to each \textit{akṣara}. This mode is the most suitable for notebooks. & \\
 \end{reftable}
 
-\subsection{Eduppu and change of gati}
-\key{eduppu=atita} with \key{eduppu beats=2} begins two aksharas before the
-sama; \key{anagata} begins after it. \cmd{cngati}\texttt{\{tisra\}} changes the
-gati from that point; \texttt{mark=3} prints a mark.
+\subsection{\textit{Eḍuppu} and change of \textit{gati}}
+With \key{eduppu=atita} and \key{eduppu beats=2}, the notation begins two
+\textit{akṣara}s before the \textit{sama}, whereas \key{anagata} causes it to
+begin after the \textit{sama}. The command \cmd{cngati}\texttt{\{tisra\}} changes
+the \textit{gati} from the point at which it occurs, and the key \texttt{mark=3}
+prints a corresponding mark.
 
 \begin{demo}
 \begin{carnatic}[tala=adi, eduppu=atita, eduppu beats=2]
@@ -281,24 +319,25 @@ S G M D \cngati[mark=3]{tisra} N S' N D M G M D N D M G ||
 \end{carnatic}
 \end{demo}
 
-\section{Sahitya}
-\subsection{The one rule}
-Write \cmd{sahitya}\texttt{\{...\}} after its svaras and give
-\textbf{one entry for every svara letter}. Holds need no entry.
+\section{\textit{Sāhitya}}
+\subsection{The principal rule}
+The command \cmd{sahitya}\texttt{\{...\}} is written after the corresponding
+\textit{svara}s and must contain \textbf{one entry for every \textit{svara}
+letter}. Holds require no entry.
 
 {\centering\small
 \begin{tabular}{@{}lll@{}}\toprule
-In the lyric & Meaning & Printed\\\midrule
-a syllable & goes under the next svara letter & the syllable\\
-\texttt{\_} & the previous syllable continues over this letter & -- \\
-a space & separates entries & nothing\\
-\texttt{-} inside a word & separates syllables (\texttt{na-bhō}) & nothing\\
-\texttt{-} on its own & ignored & nothing\\\bottomrule
+Input in the lyric & Meaning & Printed\\\midrule
+a syllable & placed under the next \textit{svara} letter & the syllable\\
+\texttt{\_} & continuation of the previous syllable over this letter & -- \\
+a space & separation of entries & nothing\\
+\texttt{-} within a word & separation of syllables (\texttt{na-bhō}) & nothing\\
+\texttt{-} in isolation & ignored & nothing\\\bottomrule
 \end{tabular}
 \par}
 
-A \texttt{-} in the \emph{svara} line is repeated in the lyric automatically when
-\key{sahitya holds=copy}. Do not type it again.
+When \key{sahitya holds=copy} is set, a \texttt{-} in the \textit{svara} line is
+automatically repeated in the lyric and should not be typed again.
 
 \begin{demo}
 \chapu
@@ -310,15 +349,15 @@ M - D N S' - R' ||
 \end{carnatic}
 \end{demo}
 
-The mark printed for \texttt{\_} is \key{sahitya skip mark}; it is empty by
-default. If the words stop early, the remaining places stay blank: type one
-\texttt{\_} for each. If there are too many entries, a warning names the first
-surplus one.
+The mark printed for \texttt{\_} is determined by \key{sahitya skip mark}, which
+is empty by default. If the words end before the \textit{svara}s do, the
+remaining positions are left blank, and one \texttt{\_} should be typed for each.
+If there are too many entries, a warning identifies the first surplus entry.
 
-\subsection{Several lines, styles and Other Scripts}
-Further \cmd{sahitya} commands add lines under the same svaras. A named style
-is made with \cmd{cnsahityastyle}; a single line also accepts \key{font},
-\key{align} and \key{hyphen}.
+\subsection{Multiple lines, styles and other scripts}
+Additional \cmd{sahitya} commands add further lines beneath the same
+\textit{svara}s. A named style is defined with \cmd{cnsahityastyle}. An
+individual line also accepts the keys \key{font}, \key{align} and \key{hyphen}.
 
 \begin{Verbatim}
 \newcommand\second{\color{magenta!75!black}}
@@ -337,7 +376,7 @@ D - D - N R' S' N | S' D N S' D P M M ||
 \end{carnatic}
 \end{demo}
 
-For other scripts (e.g., Devanagiri), choose a font that covers the script (Xe\LaTeX{} or Lua\LaTeX):
+For other scripts, such as Devanāgarī, a font that covers the script must be chosen. This requires Xe\LaTeX{} or Lua\LaTeX.
 \begin{Verbatim}
 \newfontfamily\devafont{FreeSerif}[Script=Devanagari]
 \cnsahityastyle{deva}{font=\small\devafont}
@@ -355,10 +394,11 @@ R' - S' - N D - || M - G M \ul{G R} S - ||
 % \endgroup
 
 \subsection{Long syllables}
-With \key{width=fixed}, cells never widen. Under the default
-\key{sahitya fit=spread}, a long syllable uses the room of neighbouring hyphens,
-which move aside. It is condensed only if that is not enough, and never crosses
-a bar. \key{sahitya fit=squeeze} condenses without moving hyphens.
+With \key{width=fixed}, cells are never widened. Under the default setting,
+\key{sahitya fit=spread}, a long syllable occupies the space of neighbouring
+hyphens, which are moved aside. The syllable is condensed only if this space is
+insufficient, and it never crosses a bar. The setting \key{sahitya fit=squeeze}
+condenses the syllable without moving any hyphens.
 
 \begin{demo}
 \chapu
@@ -368,25 +408,27 @@ N D P M - D - ||
 \end{carnatic}
 \end{demo}
 
-In other width modes, \key{sahitya overflow} decides whether a long syllable
-widens its cell (\key{expand}) or may run into the next (\key{overlap}).
+In the other width modes, \key{sahitya overflow} determines whether a long
+syllable widens its cell (\key{expand}) or is permitted to extend into the next
+cell (\key{overlap}).
 
-\subsection{Words without svaras}
-\cmd{sahitya*}\texttt{\{...\}} sets each word as a text cell. With
-\texttt{[slots=1]} each word also counts one slot.
+\subsection{Words without \textit{svara}s}
+The command \cmd{sahitya*}\texttt{\{...\}} sets each word as a text cell. With
+the option \texttt{[slots=1]}, each word also occupies one slot.
 
 \section{Structure and repetition}
 \subsection{Labels}
 \begin{reftable}{0.44\linewidth}{0.48\linewidth}{0pt}
-\textbackslash cnmargin\{P. 1.\} & A label in the margin, outside the opening bar; takes no width. & \\
-\textbackslash cnlabel\{P\} & A label before the opening bar (\textbackslash cnanchor is the same). & \\
-\textbackslash cnto\{P\} & A continuation mark, ``(P.)'', after the next closing bar. Keys: \texttt{P, A, C, AP, CP}; \texttt{form=full}, \texttt{brackets=false}. & \\
-\textbackslash cndefinecontinue\{k\}\{short\}\{full\} & Adds a continuation key. & \\
+\textbackslash cnmargin\{P. 1.\} & Places a label in the margin, outside the opening bar. The label occupies no width. & \\
+\textbackslash cnlabel\{P\} & Places a label before the opening bar. The command \textbackslash cnanchor is equivalent. & \\
+\textbackslash cnto\{P\} & Places a continuation mark, ``(P.)'', after the next closing bar. The accepted continuation keys are \texttt{P, A, C, AP} and \texttt{CP}. The options \texttt{form=full} and \texttt{brackets=false} are also available. & \\
+\textbackslash cndefinecontinue\{k\}\{short\}\{full\} & Defines an additional continuation key. & \\
 \end{reftable}
 
-\subsection{Repeated avartanas}
-\cmd{cnditto}\texttt{[n]} writes \emph{n} ditto avartanas. Each takes one
-sahitya entry; use braces to keep several words together.
+\subsection{Repeated \textit{āvartana}s}
+The command \cmd{cnditto}\texttt{[n]} writes \emph{n} ditto \textit{āvartana}s.
+Each of these takes one \textit{sāhitya} entry, and braces may be used to keep
+several words together.
 
 \begin{demo}
 \chapu
@@ -398,9 +440,10 @@ sahitya entry; use braces to keep several words together.
 \end{carnatic}
 \end{demo}
 
-To repeat a passage with a new beginning, record it between
-\cmd{cnsangati}\texttt{\{name\}} and \cmd{cnendsangati}\texttt{\{name\}}, then
-call \cmd{cnreplay}. The rest of the recorded length is filled with ditto marks.
+A passage may be repeated with a new beginning. The passage is first recorded
+between \cmd{cnsangati}\texttt{\{name\}} and
+\cmd{cnendsangati}\texttt{\{name\}}, and is then recalled with \cmd{cnreplay}.
+The remainder of the recorded length is filled with ditto marks.
 
 \begin{demo}
 \chapu
@@ -413,8 +456,9 @@ G R - M G G R || S - N. D. N. S - ||
 \end{demo}
 
 \subsection{Free groups and dividers}
-\cmd{cngrp}\texttt{\{...\}} draws a group closer together and \cmd{cnsep} draws
-a dashed separator, for patterns that cut across the angas.
+The command \cmd{cngrp}\texttt{\{...\}} sets a group more closely, and
+\cmd{cnsep} draws a dashed separator. These are intended for patterns that cut
+across the \textit{aṅga}s.
 
 \begin{demo}
 \adik
@@ -424,15 +468,16 @@ D. \cnsep N. S G G M \cnsep N D ||
 \end{carnatic}
 \end{demo}
 
-A rule between major parts is plain \LaTeX:
+A rule between major parts may be drawn with ordinary \LaTeX:
 \verb|\noindent\rule{\textwidth}{0.4pt}|.
 
-\section{Gamakas}
+\section{\textit{Gamaka}s}
 \subsection{Applying a mark}
-\cmd{gam}\texttt{[keys]\{name\}\{svaras\}} draws a mark over a span. A span may
-cross bars and line breaks, and spans may be nested.
-\texttt{w1}, \texttt{w2}, \texttt{w3}, \texttt{wlong}, \texttt{springi} and \texttt{tick} below are the
-notebook's own marks (Section~7.3); the others are built in.
+The command \cmd{gam}\texttt{[keys]\{name\}\{svaras\}} draws a mark over a span.
+A span may cross bars and line breaks, and spans may be nested. The marks
+\texttt{w1}, \texttt{w2}, \texttt{w3}, \texttt{wlong}, \texttt{springi} and
+\texttt{tick} used below are specific to the notebook (Section~7.3), whereas the
+others are built in.
 
 \begin{demo}
 \adik
@@ -459,9 +504,10 @@ orikai & \gsample{orikai} & vali & \gsample{vali} & andola & \gsample{andola} & 
 \end{tabular}
 \par}
 
-Also available: \texttt{podi} (\verb|\gam[text={R G}]{podi}{S}|) and
-\texttt{tuplet}. The glides \cmd{etrajaru} and \cmd{irakkajaru} are written
-\emph{between} two svaras:
+The marks \texttt{podi} (\verb|\gam[text={R G}]{podi}{S}|) and \texttt{tuplet}
+are also available. The glides \cmd{etrajaru} (\textit{ēṟṟa jāru}, ascending)
+and \cmd{irakkajaru} (\textit{iṟakka jāru}, descending) are written
+\emph{between} two \textit{svara}s.
 
 \begin{demo}
 \chapu
@@ -470,34 +516,38 @@ D M - D N S' \etrajaru M' || \ul{R' - G' R'} \irakkajaru S' - N D M ||
 \end{carnatic}
 \end{demo}
 
-\subsection{Creating your own}
-\cmd{cndefinegamaka}\texttt{\{name\}\{keys\}} defines or redefines a mark.
-Define marks in the preamble. There are four common methods.
+\subsection{Creating new marks}
+The command \cmd{cndefinegamaka}\texttt{\{name\}\{keys\}} defines or redefines a
+mark. Such definitions belong in the preamble. Four common methods are described
+below.
 
-\textbf{1. Adapt an existing mark} with \key{like}:
+\textbf{1. Adapting an existing mark} by means of \key{like}:
 \begin{Verbatim}
 \cndefinegamaka{rs}{like=raise, natural=false}   % stretched to the span
 \cndefinegamaka{slow}{like=heavy, period=1em, color=blue}
 \end{Verbatim}
 
-\textbf{2. Draw straight lines} with \key{type=poly}. Points are given in a unit
-square, \texttt{0,0} at bottom left; \texttt{;} joins points and \texttt{|} starts
-a new stroke. \key{natural=true} keeps the size \key{width} $\times$ \key{height}
-instead of stretching; \key{each=true} repeats the mark over every svara.
+\textbf{2. Drawing straight lines} by means of \key{type=poly}. Points are
+specified in a unit square with \texttt{0,0} at the bottom left. The character
+\texttt{;} joins successive points, and \texttt{|} begins a new stroke. With
+\key{natural=true}, the mark retains the size \key{width} $\times$ \key{height}
+instead of being stretched, and \key{each=true} repeats it over every
+\textit{svara}.
 \begin{Verbatim}
 \cndefinegamaka{tick}{type=poly, points={0,0.6;0.35,0;1,1}, natural=true,
   each=true, width=0.42em, height=0.36em, thickness=0.5pt}
 \end{Verbatim}
 
-\textbf{3. Use a symbol} with \key{type=glyph}; \key{stretch} may be
-\texttt{center}, \texttt{scale} or \texttt{repeat}.
+\textbf{3. Using a symbol} by means of \key{type=glyph}. The key \key{stretch}
+accepts the values \texttt{center}, \texttt{scale} and \texttt{repeat}.
 \begin{Verbatim}
 \cndefinegamaka{tildes}{type=glyph, glyph={$\sim$}, stretch=repeat}
 \end{Verbatim}
 
-\textbf{4. Draw anything} with \key{type=custom}. In \key{draw}, \texttt{\#1} is
-the width of the span. The code must produce a box of that width, normally
-\verb|\hbox to #1{\hss ... \hss}|. The notebook's inverted spring:
+\textbf{4. Drawing an arbitrary shape} by means of \key{type=custom}. Within
+\key{draw}, \texttt{\#1} denotes the width of the span. The code must produce a
+box of that width, normally \verb|\hbox to #1{\hss ... \hss}|. The inverted
+spring used in the notebook is defined as follows.
 \begin{Verbatim}
 \newcommand\nbcoilinv[1]{%
   \hbox to #1{\hss\setlength\unitlength{1pt}%
@@ -509,45 +559,48 @@ the width of the span. The code must produce a box of that width, normally
   \end{picture}\hss}}
 \cndefinegamaka{springi}{type=custom, draw={\nbcoilinv{#1}}}
 \end{Verbatim}
-The notebook's waves use one command, \cmd{nbwave}\texttt{\{oscillations\}\{maximum
-length\}\{span\}}, to give a family of marks:
+The waves used in the notebook are produced by a single command,
+\cmd{nbwave}\texttt{\{oscillations\}\{maximum length\}\{span\}}, which yields a
+family of marks:
 \begin{Verbatim}
 \cndefinegamaka{w1}{type=custom, draw={\nbwave{1}{9pt}{#1}}}
 \cndefinegamaka{w3}{type=custom, draw={\nbwave{3}{15pt}{#1}}}
 \end{Verbatim}
-(\cmd{nbwave} itself is defined in the notebook's preamble.)
+The command \cmd{nbwave} is itself defined in the preamble of the notebook.
 
-\textbf{Short commands.} Add \key{command=sld} to call a mark as
-\verb|\sld{S R}|. Add \key{between=true} as well for a mark that sits between
-two svaras.
+\textbf{Short commands.} The key \key{command=sld} allows a mark to be called as
+\verb|\sld{S R}|. The key \key{between=true} should be added for a mark that is
+placed between two \textit{svara}s.
 
-\textbf{Span ends.} \key{ends=edge} covers whole cells; \key{ends=center} runs
-from the middle of the first svara to the middle of the last.
+\textbf{Span ends.} With \key{ends=edge}, a mark covers whole cells. With
+\key{ends=center}, it extends from the middle of the first \textit{svara} to the
+middle of the last.
 
-\subsection{Gamaka keys}
+\subsection{\textit{Gamaka} keys}
 \begin{reftable}{0.28\linewidth}{0.64\linewidth}{0pt}
 type & wave, wedge, arc, line, dot, dots, poly, qarc, coil, label, podi, glyph, custom & \\
-like, command, between & copy a mark; short command; place between svaras & \\
-amplitude, period, envelope & wave and coil geometry; envelope: none, rise, fall, taper & \\
-loop & size of the coil's loops & \\
-thickness, margin & stroke width; inset at the ends & \\
-height, width, natural, each & mark size; fixed size; repeat on each svara & \\
+like, command, between & copying of a mark, definition of a short command and placement between \textit{svara}s & \\
+amplitude, period, envelope & geometry of waves and coils, with envelope taking the values none, rise, fall or taper & \\
+loop & size of the loops of a coil & \\
+thickness, margin & stroke width and inset at the ends & \\
+height, width, natural, each & mark dimensions, fixed sizing and repetition on each \textit{svara} & \\
 points, dot size & coordinates for poly and dots & \\
-dir, shape & raise or lower (wedge, qarc); up or down (arc) & \\
-label, text, font & label text, podi svaras, their font & \\
-bracket, bracket height & bracket under a label & \\
-glyph, stretch & symbol; center, scale or repeat (span: stretch poly or qarc) & \\
+dir, shape & raise or lower (wedge, qarc), and up or down (arc) & \\
+label, text, font & label text, \textit{poḍi svara}s and their font & \\
+bracket, bracket height & bracket beneath a label & \\
+glyph, stretch & the symbol and its mode of stretching: center, scale or repeat (the value span stretches a poly or qarc) & \\
 count & number of dots & \\
-shift, color, ends & raise the mark; colour; edge or center & \\
+shift, color, ends & vertical displacement, colour and span ends (edge or center) & \\
 draw & code for type=custom & \\
 \end{reftable}
 
 \section{Printed names and scripts}
-\key{svara scheme}: \texttt{case} (default), \texttt{numbered}, \texttt{plain},
-\texttt{solfa} or \texttt{iast}, \texttt{Solfa}, \texttt{deva}, \texttt{telugu},
-\texttt{kannada}, \texttt{tamil}, \texttt{malayalam}, \texttt{bangla},
-\texttt{grantha}. \cmd{cnsetsvara}\texttt{\{R2\}\{Ri\}} changes one printed name;
-\cmd{cnsvaraalias}\texttt{\{Q\}\{R2\}} adds an input spelling.
+The option \key{svara scheme} accepts the values \texttt{case} (default),
+\texttt{numbered}, \texttt{plain}, \texttt{solfa} (equivalently \texttt{iast}),
+\texttt{Solfa}, \texttt{deva}, \texttt{telugu}, \texttt{kannada}, \texttt{tamil},
+\texttt{malayalam}, \texttt{bangla} and \texttt{grantha}. The command
+\cmd{cnsetsvara}\texttt{\{R2\}\{Ri\}} changes a single printed name, while
+\cmd{cnsvaraalias}\texttt{\{Q\}\{R2\}} adds an alternative input spelling.
 
 \begin{demo}
 \chapu
@@ -557,10 +610,11 @@ G R - M G G R ||
 \end{demo}
 
 \section{Emphasis and footnotes}
-\cmd{cnhl}\texttt{[keys]\{svaras\}} takes \key{color}, \key{bold}, \key{italic},
-\key{font}, \key{bg} and \key{target} (\texttt{both}, \texttt{svara},
-\texttt{sahitya}). \cmd{cnfn}\texttt{\{text\}} adds a footnote after a svara or
-inside a syllable.
+The command \cmd{cnhl}\texttt{[keys]\{svaras\}} accepts the keys \key{color},
+\key{bold}, \key{italic}, \key{font}, \key{bg} and \key{target}, the last of
+which takes the value \texttt{both}, \texttt{svara} or \texttt{sahitya}. The
+command \cmd{cnfn}\texttt{\{text\}} adds a footnote after a \textit{svara} or
+within a syllable.
 
 \begin{demo}
 \chapu
@@ -572,87 +626,90 @@ N - S' - \cnhl[bg=yellow!50]{G' G' R'} || S' - D N D P\cnfn{Unclear in the sourc
 
 \section{Warnings}
 \begin{reftable}{0.34\linewidth}{0.58\linewidth}{0pt}
-Bar is not at a tala boundary & A typed bar disagrees with the count. Check the svaras or remove the bar. & \\
-More syllables than svaras & Too many lyric entries; the first surplus one is shown. & \\
-Last avartana is incomplete & The block ends in mid-cycle. Harmless for an excerpt. & \\
-A symbol crosses a boundary & A long hold straddles a bar; split it. & \\
-Unknown svara / gamaka / tala & Check the spelling, or define it first. & \\
+Bar is not at a tala boundary & A typed bar disagrees with the computed count. The \textit{svara}s should be checked or the bar removed. & \\
+More syllables than svaras & There are too many lyric entries. The first surplus entry is shown. & \\
+Last avartana is incomplete & The block ends within a cycle. This is harmless in an excerpt. & \\
+A symbol crosses a boundary & A long hold extends across a bar and should be divided. & \\
+Unknown svara / gamaka / tala & The spelling should be checked, or the item defined before use. & \\
 \end{reftable}
 
-Limits: \cmd{sahitya} follows its svaras; \cmd{cnsetup} cannot be used inside
-the environment; the environment cannot be an argument of another command. A very
-unusual subdivision may require a larger \key{ticks}.
+The package is subject to the following limitations. The command \cmd{sahitya}
+must follow its \textit{svara}s, \cmd{cnsetup} cannot be used inside the
+environment, and the environment cannot be passed as an argument to another
+command. A highly unusual subdivision may require a larger value of \key{ticks}.
 
 \needspace{12\baselineskip}\section{Option reference}
 \newcommand\optgroup[1]{\midrule\multicolumn{3}{@{}l}{\sffamily\bfseries #1}\\}
 \begin{reftable}{0.34\linewidth}{0.16\linewidth}{0.42\linewidth}
 \rmfamily Option & Default & Meaning\\
 \endhead
-\optgroup{Tala and time}
-tala & adi & tala name\\
-jati & chatusra & laghu length (name or number)\\
-gati, svaras per akshara & chatusra, 1 & slots per akshara\\
+\optgroup{\textit{Tāla} and time}
+tala & adi & name of the \textit{tāla}\\
+jati & chatusra & length of the \textit{laghu} (name or number)\\
+gati, svaras per akshara & chatusra, 1 & slots per \textit{akṣara}\\
 eduppu, eduppu beats & sama, 0 & starting point: sama, atita, anagata or a number\\
 ticks & 110880 & time resolution\\
-strict & false & bar mismatches are errors\\
-show gati, gati mark font & false & mark gati changes of angas\\
+strict & false & treatment of bar mismatches as errors\\
+show gati, gati mark font & false & marking of changes of \textit{gati} between \textit{aṅga}s\\
 \optgroup{Lines and bars}
-avartanas per line & 2 & avartanas on a line\\
-beats per line & 0 & break every \emph{n} aksharas; 0 is off\\
-strict lines & false & keep the count, squeezing if needed\\
-justify, max stretch & false, 1.2em & false, true or all; stretch limit\\
+avartanas per line & 2 & number of \textit{āvartana}s on a line\\
+beats per line & 0 & break after every \emph{n} \textit{akṣara}s (0 disables)\\
+strict lines & false & preservation of the count, with compression if necessary\\
+justify, max stretch & false, 1.2em & false, true or all, and the limit of stretching\\
 align, indent & left, 0pt & placement of lines\\
 line skip & 0.45em & space between lines\\
 above skip, below skip & 0.5em & space around a block\\
-first bar & v & bar opening the block: a, d, v, none\\
-repeat bars & true & repeat the bar after a line break\\
-bar sep, bar width, bar rule sep & 0.12em, 0.4pt, 0.18em & bar spacing and weight\\
-bar height, bar depth & 0.78em, 0.24em & bar size\\
+first bar & v & bar opening the block: a, d, v or none\\
+repeat bars & true & repetition of the bar after a line break\\
+bar sep, bar width, bar rule sep & 0.12em, 0.4pt, 0.18em & spacing and weight of bars\\
+bar height, bar depth & 0.78em, 0.24em & size of bars\\
 \optgroup{Widths}
-width & natural & natural, pseudo, fixed\\
-akshara width & 1.5em & fixed mode\\
+width & natural & natural, pseudo or fixed\\
+akshara width & 1.5em & width in fixed mode\\
 cell sep, avartana sep & 0.45em & horizontal spacing\\
-min cell width, blank width & 0.7em & minimum cell; blank akshara\\
-squeeze, squeeze factor & 0.1--0.4em, 1.4 & pseudo mode, per speed\\
-\optgroup{Sahitya}
+min cell width, blank width & 0.7em & minimum cell and blank \textit{akṣara}\\
+squeeze, squeeze factor & 0.1--0.4em, 1.4 & pseudo mode, for each level of speed\\
+\optgroup{\textit{Sāhitya}}
 sahitya font, sahitya color & empty & appearance\\
-sahitya align & left & left, center, right\\
-sahitya holds & blank & copy repeats hold signs\\
-sahitya skip mark & empty & printed for \texttt{\_}\\
+sahitya align & left & left, center or right\\
+sahitya holds & blank & with copy, repetition of hold signs\\
+sahitya skip mark & empty & mark printed for \texttt{\_}\\
 sahitya fit & spread & spread or squeeze (fixed width)\\
 sahitya overflow & expand & expand or overlap (other widths)\\
 sahitya hyphen & false & hyphens between syllables\\
 syllable gap & 0.3em & minimum gap\\
 sahitya gap, height, depth\rmfamily\ (each prefixed \texttt{sahitya}) & 0.15em, 0.8em, 0.3em & vertical spacing\\
-\optgroup{Svaras and octaves}
+\optgroup{\textit{Svara}s and octaves}
 svara scheme & case & printed names\\
 svara font, svara color, script font & empty & appearance\\
-svara align & left & left or center (fixed: centred)\\
+svara align & left & left or center (centred in fixed mode)\\
 octave up char, octave down char & ' and . & input characters\\
 octave up, octave down & 0.82em, -0.32em & dot positions\\
-octave dot, octave dot sep & 0.13em, 0.12em & dot size and spacing\\
-octave style, octave code & dots & dots, none, custom\\
-sup raise, sup scale & 0.42em, 0.62 & podi placement\\
-podi gap, podi sep & 0pt, 0.03em & podi spacing\\
-rest glyph & -- & printed by \textbackslash cnrest\\
+octave dot, octave dot sep & 0.13em, 0.12em & size and spacing of dots\\
+octave style, octave code & dots & dots, none or custom\\
+sup raise, sup scale & 0.42em, 0.62 & placement of \textit{poḍi svara}s\\
+podi gap, podi sep & 0pt, 0.03em & spacing of \textit{poḍi svara}s\\
+rest glyph & -- & glyph printed by \textbackslash cnrest\\
 \optgroup{Marks and vertical metrics}
 symbol font, marker font & empty & declared signs and marks\\
 anchor font, continue font & footnotesize italic & labels and continuations\\
 continue form & short & short or full\\
 continue brackets, open, close & true, (, ) & brackets\\
 deco sep & 0.35em & bar-to-label space\\
-ditto mark, ditto width & --"--, 4em & ditto avartanas\\
-group squeeze & 0.15em & inside \textbackslash cngrp\\
+ditto mark, ditto width & --"--, 4em & ditto \textit{āvartana}s\\
+group squeeze & 0.15em & compression inside \textbackslash cngrp\\
 group line color, dash, gap, width, sep\rmfamily\ (each prefixed \texttt{group line}) & black!45, 0.22em, 0.16em, 0.4pt, 0.05em & dashed separator\\
-row height, row depth & 0.95em, 0.28em & svara row\\
+row height, row depth & 0.95em, 0.28em & \textit{svara} row\\
 underline gap, sep, thickness, trim\rmfamily\ (each prefixed \texttt{underline}) & 0.02em, 1.4pt, 0.4pt, 0.05em & speed lines\\
-gamaka sep, tier sep & 0.05em, 0.12em & gamaka rows\\
+gamaka sep, tier sep & 0.05em, 0.12em & \textit{gamaka} rows\\
 highlight pad & 0.12em & padding of \texttt{bg}\\
 \end{reftable}
 
-Other definitions: \cmd{cndefinebar}\texttt{\{name\}\{code\}} (bar shapes;
-\cmd{cnbar} and \cmd{cndbar} are the single and double rules),
-\cmd{cndeclare}\texttt{\{c\}\{class\}\{slots\}\{glyph\}} and
-\cmd{cnundeclare}\texttt{\{c\}}. \cmd{kalai}\texttt{\{k\}\{...\}} is the general
-form of \cmd{ul}, and \cmd{gati} is an alias of \cmd{tup}.
+Further definitions are available. The command
+\cmd{cndefinebar}\texttt{\{name\}\{code\}} defines bar shapes, with \cmd{cnbar}
+and \cmd{cndbar} being the single and double rules. Characters are declared and
+removed with \cmd{cndeclare}\texttt{\{c\}\{class\}\{slots\}\{glyph\}} and
+\cmd{cnundeclare}\texttt{\{c\}} respectively. The command
+\cmd{kalai}\texttt{\{k\}\{...\}} is the general form of \cmd{ul}, and \cmd{gati}
+is an alias of \cmd{tup}.
 \end{document}
