@@ -134,12 +134,24 @@
 \g@addto@macro\ttfamily{\spaceskip=0.5em plus 0.3em minus 0.1em\xspaceskip=0.6em plus 0.4em minus 0.1em}
 \makeatother
 
+\usepackage{titletoc}
+
+% Format sections inline on a single line, separated by a bullet
+\titlecontents*{section}[0pt]
+  {\small}
+  {\thecontentslabel\ }
+  {}
+  {}
+  [\ \textbullet\ ]
+
 \begin{document}
-{\sffamily\bfseries\LARGE carnaticnotation\par}
-{\sffamily\large Carnatic music notation for \LaTeX\ \ ·\ \ v0.1.0. {\small This documentation was entirely written by Claude Sonnet 5.6.}\par}
+{\ttfamily\LARGE carnaticnotation}\par
+{\sffamily\large Carnatic music notation for LaTeX \textbullet{} v0.1.0 \textbullet{} \small This documentation was written by Claude Sonnet 5.6}\par
+{\small Package Author: Akhilesh Balaji \textbullet{} License: LPPL 1.3c}\par
 \medskip
-\renewcommand\contentsname{Contents}
+\renewcommand{\contentsname}{Contents}
 \setcounter{tocdepth}{1}
+\vspace{-0.3cm}
 \tableofcontents
 
 \section{Introduction}
@@ -640,7 +652,7 @@ must follow its \textit{svara}s, \cmd{cnsetup} cannot be used inside the
 environment, and the environment cannot be passed as an argument to another
 command. A highly unusual subdivision may require a larger value of \key{ticks}.
 
-\needspace{12\baselineskip}\section{Option reference}
+% \needspace{12\baselineskip}\section{Option reference}
 \newcommand\optgroup[1]{\midrule\multicolumn{3}{@{}l}{\sffamily\bfseries #1}\\}
 \begin{reftable}{0.34\linewidth}{0.16\linewidth}{0.42\linewidth}
 \rmfamily Option & Default & Meaning\\
@@ -709,7 +721,9 @@ highlight pad & 0.12em & padding of \texttt{bg}\\
 
 Further definitions are available. The command
 \cmd{cndefinebar}\texttt{\{name\}\{code\}} defines bar shapes, with \cmd{cnbar}
-and \cmd{cndbar} being the single and double rules. Characters are declared and
+and \cmd{cndbar} being the single and double rules.
+
+Characters are declared and
 removed with \cmd{cndeclare}\texttt{\{c\}\{class\}\{slots\}\{glyph\}} and
 \cmd{cnundeclare}\texttt{\{c\}} respectively. The command
 \cmd{kalai}\texttt{\{k\}\{...\}} is the general form of \cmd{ul}, and \cmd{gati}
