@@ -1,0 +1,3 @@
+# carnaticnotation 0.1.0
+
+Typesetting Carnatic music in LaTeX by hand is rather arduous and time-consuming (counting beats, placing bars, nudging lyrics and gamakas into position, etc.). The package **carnaticnotation**, intends to provide a framework for this. It lets one type just the svaras and sahitya and handles the layout. It draws the bars from the tala and aligns any number of lyric lines in a scrip-agnostic manner. It also provides gamaka marks (and a way to define one's own gamaka symbols), podi svaras, margin labels and continuation marks, repeated and varied sangatis, natural or fixed-width layouts, and controls for line breaking, colour, highlighting and footnotes. It works with pdfLaTeX, XeLaTeX and LuaLaTeX.
